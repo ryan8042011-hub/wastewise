@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WasteWise — Sort it right</title><style>
+body{font-family:Arial,sans-serif;background:#0b1f17;color:#fff;margin:0;padding:24px}
+.card{max-width:720px;margin:auto;background:#123528;border-radius:20px;padding:28px}
+h1{font-size:42px;margin:0}.sub{color:#b7e4c7}input,button{font-size:18px;padding:14px;border-radius:12px;border:0}
+input{width:70%}button{background:#2ecc71;font-weight:bold;cursor:pointer}
+#result{margin-top:20px;font-size:20px;line-height:1.5;background:#0b1f17;padding:18px;border-radius:14px}
+.chip{display:inline-block;background:#1d5c40;padding:8px 12px;border-radius:999px;margin:4px;cursor:pointer}
+</style></head><body><div class="card">
+<h1>♻️ WasteWise</h1><p class="sub">Type any item. Get the right bin, why, and the impact you just made.</p>
+<input id="q" placeholder="e.g. pizza box, battery, banana peel">
+<button onclick="check()">Sort it</button>
+<div id="chips"></div><div id="result">Try: pizza box, plastic bottle, battery, banana peel, broken phone, coffee cup.</div>
+<p id="score"></p><div style="background:#0b1f17;border-radius:999px;height:16px;overflow:hidden"><div id="bar" style="height:100%;width:0;background:#2ecc71;transition:width .5s"></div></div><p id="level"></p></div><script>
+const DB={
+"pizza box":["Paper recycling if clean; compost/trash if greasy","Grease contaminates paper recycling batches. Tear off the clean lid and recycle it.",120],
+"plastic bottle":["Plastic recycling, cap on, empty","One recycled bottle saves enough energy to power a light bulb for hours.",180],
+"battery":["Hazardous waste collection point — NEVER household trash","Batteries leak heavy metals and can start fires in trucks.",900],
+"banana peel":["Compost / organic waste","Composting food scraps cuts methane from landfills.",60],
+"broken phone":["E-waste collection / repair shop","Phones contain gold, copper and lithium worth recovering.",1500],
+"coffee cup":["Usually trash — most cups have a plastic lining","Bring a reusable cup: 365 cups a year saved.",90],
+"glass jar":["Glass recycling, rinse first","Glass recycles forever without losing quality.",200],
+"plastic bag":["Store drop-off / trash — never curbside recycling","Bags jam sorting machines and shut down plants.",40],
+"aluminium can":["Metal recycling, rinse, do not crush flat if your city says so","Recycling one can saves 95% of the energy of making a new one.",250],
+"egg carton":["Paper recycling if clean; compost if soiled","Cardboard fibres shorten each cycle — compost is a great final use.",50],
+"light bulb":["Hazardous / e-waste point for LED & CFL","CFLs contain mercury. LEDs contain electronics worth recovering.",400],
+"old clothes":["Donate if wearable; textile recycling if worn out","One cotton shirt takes ~2,700 litres of water to make.",700]};
+let st=JSON.parse(localStorage.getItem('ww')||'{"saved":0,"count":0}');let saved=st.saved,count=st.count;
+function check(v){let q=(v||document.getElementById('q').value).toLowerCase().trim();
+let key=Object.keys(DB).find(k=>q.includes(k)||k.includes(q));
+let r=document.getElementById('result');
+if(!key){r.innerHTML="🤔 Not in my database yet. Rule of thumb: clean + dry = recyclable, food-soiled = compost/trash, anything with a battery = hazardous point.";return}
+let d=DB[key];saved+=d[2];count++;
+r.innerHTML="<b>"+key+"</b> → "+d[0]+"<br><br>💡 "+d[1];
+document.getElementById('score').textContent="🌍 Items sorted: "+count+" · Estimated CO₂ saved: "+saved+" g";
+let lvl=saved>=2000?"🏆 Planet Hero":saved>=1000?"🌳 Eco Warrior":saved>=400?"🌱 Green Starter":"🌰 Seed";
+document.getElementById('level').textContent="Level: "+lvl;
+document.getElementById('bar').style.width=Math.min(100,saved/20)+"%";
+localStorage.setItem('ww',JSON.stringify({saved,count}));}
+document.getElementById('chips').innerHTML=Object.keys(DB).map(k=>'<span class="chip" onclick="check(\''+k+'\')">'+k+'</span>').join('');
+</script></body></html>
